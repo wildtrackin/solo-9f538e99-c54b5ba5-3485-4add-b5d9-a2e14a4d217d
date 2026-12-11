@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DMX512 调光柜 RTL 联调台</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">DMX</div>
+    <div>
+      <h1>DMX512 调光柜接收模块 · 联调台</h1>
+      <p class="subtitle">单时钟同步复位 · 8 拍/位 · 22 位低电平判 break · Verilator 实际 RTL 仿真</p>
+    </div>
+  </div>
+  <div class="top-badges" id="topBadges">
+    <span class="badge badge-muted" id="engineBadge">仿真引擎检测中…</span>
+    <a class="badge badge-link" id="lintBadge" href="#latchPanel" title="查看锁存器检查结论">锁存检查：…</a>
+    <span class="badge badge-muted" id="selfcheckBadge">自测：…</span>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- ===================== 左：场景编辑 ===================== -->
+  <aside class="editor-col" id="editorCol">
+    <section class="card editor-card">
+      <div class="card-head">
+        <h2>① 场景与故障时刻编辑</h2>
+        <div class="head-actions">
+          <button class="btn btn-ghost" id="exportBtn" type="button">导出 JSON</button>
+          <button class="btn btn-ghost" id="importBtn" type="button">导入 JSON</button>
+          <input type="file" id="importFile" accept=".json,application/json" hidden>
+        </div>
+      </div>
+
+      <div class="preset-row" id="presetRow"><!-- 预设按钮由 JS 生成 --></div>
+
+      <div class="addr-bar">
+        <label class="field inline">
+          <span>起始地址 A（1～509）</span>
+          <input type="number" id="addrInitialInput" min="1" max="509" step="1" data-bind="addr_initial">
+        </label>
+        <div class="addr-hint" id="addrHint">占用槽 A～A+3</div>
+      </div>
+
+      <div id="editor"></div>
+      <button class="btn btn-ghost" id="addFrameBtn" type="button" style="width:100%;margin-top:2px">＋ 添加一帧（最多 513 槽）</button>
+
+      <div class="addr-changes-block">
+        <div class="block-title">
+          <h3>改地址时刻（A 在帧内改动 → 下一帧生效）</h3>
+          <button class="btn btn-small" type="button" data-action="add-addr-change">＋ 添加时刻</button>
+        </div>
+        <div id="addrChanges"></div>
+      </div>
+
+      <div class="run-bar">
+        <button class="btn btn-primary btn-run" id="runBtn" type="button">▶ 运行 RTL 仿真</button>
+        <a class="btn btn-ghost" id="vcdLink" href="/api/vcd" target="_blank" rel="noopener">下载上次 VCD</a>
+      </div>
+      <div class="run-status" id="runStatus"></div>
+    </section>
+  </aside>
+
+  <!-- ===================== 右：仿真结果 ===================== -->
+  <main class="result-col">
+    <section class="card" id="summaryCard">
+      <div class="card-head"><h2>② 仿真结果总览</h2><span class="muted" id="simMeta"></span></div>
+      <div class="summary-grid" id="summaryGrid">
+        <div class="stat"><div class="stat-label">仿真周期</div><div class="stat-value" id="statCycles">—</div></div>
+        <div class="stat"><div class="stat-label">Break 合格</div><div class="stat-value" id="statBreaks">—</div></div>
+        <div class="stat"><div class="stat-label">成功解码槽</div><div class="stat-value" id="statSlots">—</div></div>
+        <div class="stat"><div class="stat-label">输出同拍更新</div><div class="stat-value" id="statUpdates">—</div></div>
+        <div class="stat stat-wide"><div class="stat-label">逐槽数值核对（RTL vs 注入）</div><div class="stat-value" id="statMatch">—</div></div>
+      </div>
+      <div class="outputs-row" id="outputsRow">
+        <div class="out-ch" data-ch="0"><div class="out-name">CH1 · A</div><div class="out-val" id="outCh1">--</div><div class="out-hex" id="outHex1">0x--</div></div>
+        <div class="out-ch" data-ch="1"><div class="out-name">CH2 · A+1</div><div class="out-val" id="outCh2">--</div><div class="out-hex" id="outHex2">0x--</div></div>
+        <div class="out-ch" data-ch="2"><div class="out-name">CH3 · A+2</div><div class="out-val" id="outCh3">--</div><div class="out-hex" id="outHex3">0x--</div></div>
+        <div class="out-ch" data-ch="3"><div class="out-name">CH4 · A+3</div><div class="out-val" id="outCh4">--</div><div class="out-hex" id="outHex4">0x--</div></div>
+      </div>
+      <div class="update-table-wrap">
+        <h3>4 路输出同拍更新记录（输出更新拍）</h3>
+        <table class="data-table" id="updateTable">
+          <thead><tr><th>#</th><th>仿真拍</th><th>帧</th><th>锁存 A</th><th>CH_A</th><th>CH_A+1</th><th>CH_A+2</th><th>CH_A+3</th><th>判定</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>③ 事件诊断（break / 坏停止位 / 提前 break / 再同步）</h2></div>
+      <div class="table-scroll">
+        <table class="data-table" id="diagTable">
+          <thead><tr><th>仿真拍</th><th>类型</th><th>帧</th><th>说明</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>④ 每槽解码结果（RTL dbg_slot_done）</h2>
+        <div class="filter-row" id="slotFilter">
+          <button class="btn btn-small filter-btn active" data-filter="key" type="button">关键槽</button>
+          <button class="btn btn-small filter-btn" data-filter="all" type="button">全部槽</button>
+          <button class="btn btn-small filter-btn" data-filter="mismatch" type="button">仅不一致</button>
+          <span class="muted" id="slotCountLabel"></span>
+        </div>
+      </div>
+      <div class="table-scroll slot-table-scroll">
+        <table class="data-table compact" id="slotTable">
+          <thead><tr><th>拍</th><th>帧</th><th>槽号</th><th>起始</th><th>数据(dec)</th><th>数据(hex)</th><th>停止位</th><th>注入值</th><th>核对</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <button class="btn btn-small" id="slotPrev" type="button">← 上一页</button>
+        <span id="slotPageLabel"></span>
+        <button class="btn btn-small" id="slotNext" type="button">下一页 →</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>⑤ RTL 波形与事件标注</h2>
+        <div class="frame-tabs" id="frameTabs"></div>
+      </div>
+      <div class="wave-legend">
+        <span><i class="lg lg-break"></i>Break 低电平</span>
+        <span><i class="lg lg-mab"></i>MAB 高电平</span>
+        <span><i class="lg lg-fault"></i>故障停止位</span>
+        <span><i class="lg lg-slot"></i>槽解码完成</span>
+        <span><i class="lg lg-update"></i>输出更新拍</span>
+        <span><i class="lg lg-addr"></i>地址变更</span>
+        <span class="muted" id="waveReadout">移动鼠标查看周期</span>
+      </div>
+      <div class="wave-scroll" id="waveScroll">
+        <canvas id="waveCanvas"></canvas>
+      </div>
+    </section>
+
+    <section class="card" id="latchPanel">
+      <div class="card-head">
+        <h2>⑥ 锁存器检查结论与验证证据</h2>
+        <button class="btn btn-small" id="lintRunBtn" type="button">重新运行 Verilator 检查</button>
+      </div>
+      <div id="latchBody"><p class="muted">正在读取检查报告…</p></div>
+      <details class="lint-log-details">
+        <summary>Verilator lint 原始输出</summary>
+        <pre id="lintLog">（尚未加载）</pre>
+      </details>
+      <div class="evidence-links">
+        <a class="btn btn-ghost" href="/api/report" target="_blank" rel="noopener">下载自测报告 selfcheck-report.md</a>
+        <a class="btn btn-ghost" href="/api/vcd" target="_blank" rel="noopener">下载最近仿真 VCD</a>
+      </div>
+      <pre class="report-preview" id="reportPreview"></pre>
+    </section>
+  </main>
+</div>
+
+<footer class="footer">
+  <span>rtl/dmx512_rx.v · sim/dmx_sim_main.cpp · sim/scenario.py · web/server.py</span>
+  <span>Docker Compose：<code>docker compose up --build</code> → http://localhost:8080</span>
+</footer>
+
+<div class="toast" id="toast"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

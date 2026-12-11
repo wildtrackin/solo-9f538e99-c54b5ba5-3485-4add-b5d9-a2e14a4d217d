@@ -1,0 +1,11 @@
+.git
+.gitignore
+build/
+.work/
+__pycache__/
+*.pyc
+reports/selfcheck-work/
+reports/*.vcd
+*.log
+node_modules/
+.DS_Store

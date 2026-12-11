@@ -1,0 +1,25 @@
+services:
+  dmx-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: dmx512-dimming-bench:latest
+    container_name: dmx512-dimming-bench
+    ports:
+      - "8080:8080"
+    environment:
+      DMX_SIM_BIN: /app/build/dmx_sim
+      DMX_WORK_DIR: /app/work
+      REPORT_DIR: /app/reports
+    volumes:
+      - dmx-work:/app/work
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/api/health', timeout=5)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 25s
+
+volumes:
+  dmx-work:

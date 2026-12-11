@@ -1,0 +1,10 @@
+# 本地构建产物与运行期文件
+/build/
+/.work/
+__pycache__/
+*.pyc
+*.log
+reports/selfcheck-work/
+reports/*.vcd
+node_modules/
+.DS_Store

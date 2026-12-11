@@ -1,0 +1,72 @@
+{
+  "scenario": {
+    "schema": "dmx-bench/v1",
+    "title": "边界：break=22 位且 MAB=1 位（最小合规时序）",
+    "addr_initial": 1,
+    "reset_cycles": 6,
+    "idle_cycles": 24,
+    "frames": [
+      {
+        "slots": [
+          0,
+          11,
+          22,
+          33,
+          42
+        ],
+        "pre_break_bits": 22,
+        "mab_bits": 1,
+        "bad_stop": null,
+        "early_break": null
+      },
+      {
+        "slots": [
+          0,
+          7,
+          8,
+          9,
+          10
+        ],
+        "pre_break_bits": 22,
+        "mab_bits": 1,
+        "bad_stop": null,
+        "early_break": null
+      }
+    ],
+    "addr_changes": []
+  },
+  "expect": {
+    "updates": [
+      {
+        "frame": 0,
+        "addr": 1,
+        "ch": [
+          11,
+          22,
+          33,
+          42
+        ]
+      },
+      {
+        "frame": 1,
+        "addr": 1,
+        "ch": [
+          7,
+          8,
+          9,
+          10
+        ]
+      }
+    ],
+    "final_ch": [
+      7,
+      8,
+      9,
+      10
+    ],
+    "rtl_breaks": 2,
+    "real_fault_classes": [],
+    "break_sync_count": 1,
+    "all_slots_match": true
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "scenario": {
+    "schema": "dmx-bench/v1",
+    "title": "边界：break 仅 20 位，未达 22 位阈值",
+    "addr_initial": 1,
+    "reset_cycles": 6,
+    "idle_cycles": 24,
+    "frames": [
+      {
+        "slots": [
+          0,
+          10,
+          20,
+          30,
+          40,
+          0,
+          0,
+          0
+        ],
+        "pre_break_bits": 20,
+        "mab_bits": 2,
+        "bad_stop": null,
+        "early_break": null
+      }
+    ],
+    "addr_changes": []
+  },
+  "expect": {
+    "updates": [],
+    "final_ch": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "rtl_breaks": 0,
+    "rtl_slots": 0,
+    "real_fault_classes": [],
+    "break_sync_count": 0,
+    "all_slots_match": true
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "generated_at": "2026-12-11 18:59:11",
+  "verilator": {
+    "command": "/tmp/solo-develop.wZwh8QiY/tools/vlroot/bin/verilator --lint-only --Wall --top-module dmx512_rx /workspace/rtl/dmx512_rx.v",
+    "returncode": 0,
+    "log": "",
+    "warning_count": 0,
+    "latch_hits": []
+  },
+  "structural": {
+    "always_count": 3,
+    "posedge_clk_blocks": 3,
+    "combinational_always_blocks": 0,
+    "async_reset_sensitivity": 0,
+    "synchronous_reset_present": true,
+    "output_regs": [
+      "ch1",
+      "ch2",
+      "ch3",
+      "ch4",
+      "update_pulse",
+      "dbg_break",
+      "dbg_mab_ok",
+      "dbg_slot_done",
+      "dbg_framing_err",
+      "dbg_slot_idx"
+    ],
+    "output_wires": [
+      "dbg_slot_data",
+      "dbg_slot_start_ok",
+      "dbg_slot_stop_ok",
+      "dbg_addr_lat",
+      "dbg_start_code",
+      "dbg_state",
+      "dbg_frame_valid",
+      "dbg_break_count",
+      "dbg_slot_count"
+    ],
+    "unassigned_output_regs": [],
+    "issues": [],
+    "pass": true
+  },
+  "conclusion": {
+    "level": "PASS",
+    "ok": true,
+    "text": "Verilator --lint-only --Wall 零告警、无 LATCH 推断；RTL 全部时序逻辑位于单时钟 posedge clk 块并带同步 rst；无组合 always 块，所有输出寄存器均有复位/默认赋值，结构上不存在推断锁存器。",
+    "latch_inferred": false,
+    "lint_clean": true,
+    "structural_pass": true
+  }
+}

@@ -1,0 +1,442 @@
+{
+  "generated_at": "2026-12-11 18:59:05",
+  "sim_bin": "/workspace/build/dmx_sim",
+  "total": 10,
+  "passed": 10,
+  "failed": 0,
+  "cases": [
+    {
+      "name": "preset/standard",
+      "title": "标准双帧：帧内把 A 从 1 改为 10",
+      "cycles": 90758,
+      "elapsed_s": 0.076,
+      "returncode": 0,
+      "stdout_tail": [
+        "  {\"cycle\": 45469, \"kind\": \"framing\", \"idx\": 513, \"state\": 5, \"addr_lat\": 1}",
+        "  {\"cycle\": 45560, \"kind\": \"break\", \"state\": 2, \"addr_lat\": 1}",
+        "  {\"cycle\": 46821, \"kind\": \"update\", \"ch\": [100, 120, 140, 160], \"addr_lat\": 10, \"frame_valid\": 1}"
+      ],
+      "ok": true,
+      "failures": [],
+      "rtl_breaks": 2,
+      "rtl_slots": 1026,
+      "final_ch": [
+        100,
+        120,
+        140,
+        160
+      ],
+      "updates": [
+        [
+          0,
+          1,
+          [
+            11,
+            22,
+            33,
+            42
+          ]
+        ],
+        [
+          1,
+          10,
+          [
+            100,
+            120,
+            140,
+            160
+          ]
+        ]
+      ],
+      "fault_classes": [
+        "break_sync"
+      ],
+      "slot_rows": 1026,
+      "all_slots_match": true,
+      "decode_mismatches": 0
+    },
+    {
+      "name": "preset/bad_stop_stuck",
+      "title": "坏停止位后保持低电平（演变为 break）",
+      "cycles": 1806,
+      "elapsed_s": 0.007,
+      "returncode": 0,
+      "stdout_tail": [
+        "  {\"cycle\": 765, \"kind\": \"framing\", \"idx\": 5, \"state\": 5, \"addr_lat\": 1}",
+        "  {\"cycle\": 920, \"kind\": \"break\", \"state\": 2, \"addr_lat\": 1}",
+        "  {\"cycle\": 1429, \"kind\": \"update\", \"ch\": [201, 202, 203, 204], \"addr_lat\": 1, \"frame_valid\": 1}"
+      ],
+      "ok": true,
+      "failures": [],
+      "rtl_breaks": 2,
+      "rtl_slots": 14,
+      "final_ch": [
+        201,
+        202,
+        203,
+        204
+      ],
+      "updates": [
+        [
+          0,
+          1,
+          [
+            11,
+            22,
+            33,
+            42
+          ]
+        ],
+        [
+          1,
+          1,
+          [
+            201,
+            202,
+            203,
+            204
+          ]
+        ]
+      ],
+      "fault_classes": [
+        "bad_stop"
+      ],
+      "slot_rows": 14,
+      "all_slots_match": true,
+      "decode_mismatches": 0
+    },
+    {
+      "name": "preset/bad_stop_recover",
+      "title": "坏停止位打断第 4 通道（输出保持，等下一 break）",
+      "cycles": 1350,
+      "elapsed_s": 0.004,
+      "returncode": 0,
+      "stdout_tail": [
+        "  {\"cycle\": 677, \"kind\": \"framing\", \"idx\": 4, \"state\": 5, \"addr_lat\": 1}",
+        "  {\"cycle\": 856, \"kind\": \"break\", \"state\": 2, \"addr_lat\": 1}",
+        "  {\"cycle\": 1325, \"kind\": \"update\", \"ch\": [16, 32, 48, 64], \"addr_lat\": 1, \"frame_valid\": 1}"
+      ],
+      "ok": true,
+      "failures": [],
+      "rtl_breaks": 2,
+      "rtl_slots": 9,
+      "final_ch": [
+        16,
+        32,
+        48,
+        64
+      ],
+      "updates": [
+        [
+          1,
+          1,
+          [
+            16,
+            32,
+            48,
+            64
+          ]
+        ]
+      ],
+      "fault_classes": [
+        "bad_stop"
+      ],
+      "slot_rows": 9,
+      "all_slots_match": true,
+      "decode_mismatches": 0
+    },
+    {
+      "name": "preset/early_break",
+      "title": "第 2 槽数据途中提前 break（截断帧）",
+      "cycles": 1126,
+      "elapsed_s": 0.004,
+      "returncode": 0,
+      "stdout_tail": [
+        "  {\"cycle\": 501, \"kind\": \"framing\", \"idx\": 2, \"state\": 5, \"addr_lat\": 1}",
+        "  {\"cycle\": 624, \"kind\": \"break\", \"state\": 2, \"addr_lat\": 1}",
+        "  {\"cycle\": 1101, \"kind\": \"update\", \"ch\": [10, 20, 30, 40], \"addr_lat\": 1, \"frame_valid\": 1}"
+      ],
+      "ok": true,
+      "failures": [],
+      "rtl_breaks": 2,
+      "rtl_slots": 7,
+      "final_ch": [
+        10,
+        20,
+        30,
+        40
+      ],
+      "updates": [
+        [
+          1,
+          1,
+          [
+            10,
+            20,
+            30,
+            40
+          ]
+        ]
+      ],
+      "fault_classes": [
+        "early_break"
+      ],
+      "slot_rows": 7,
+      "all_slots_match": true,
+      "decode_mismatches": 0
+    },
+    {
+      "name": "preset/nonzero_start",
+      "title": "起始码 = 0x01（非 0，输出保持）",
+      "cycles": 1350,
+      "elapsed_s": 0.004,
+      "returncode": 0,
+      "stdout_tail": [
+        "  {\"cycle\": 765, \"kind\": \"framing\", \"idx\": 5, \"state\": 5, \"addr_lat\": 1}",
+        "  {\"cycle\": 856, \"kind\": \"break\", \"state\": 2, \"addr_lat\": 1}",
+        "  {\"cycle\": 1325, \"kind\": \"update\", \"ch\": [16, 32, 48, 64], \"addr_lat\": 1, \"frame_valid\": 1}"
+      ],
+      "ok": true,
+      "failures": [],
+      "rtl_breaks": 2,
+      "rtl_slots": 10,
+      "final_ch": [
+        16,
+        32,
+        48,
+        64
+      ],
+      "updates": [
+        [
+          1,
+          1,
+          [
+            16,
+            32,
+            48,
+            64
+          ]
+        ]
+      ],
+      "fault_classes": [
+        "break_sync"
+      ],
+      "slot_rows": 10,
+      "all_slots_match": true,
+      "decode_mismatches": 0
+    },
+    {
+      "name": "preset/mixed",
+      "title": "综合：坏停止→粘低 break→正常帧（A 在 break 期由 1 改为 4）",
+      "cycles": 46142,
+      "elapsed_s": 0.034,
+      "returncode": 0,
+      "stdout_tail": [
+        "  {\"cycle\": 765, \"kind\": \"framing\", \"idx\": 5, \"state\": 5, \"addr_lat\": 1}",
+        "  {\"cycle\": 936, \"kind\": \"break\", \"state\": 2, \"addr_lat\": 1}",
+        "  {\"cycle\": 1677, \"kind\": \"update\", \"ch\": [16, 32, 48, 64], \"addr_lat\": 4, \"frame_valid\": 1}"
+      ],
+      "ok": true,
+      "failures": [],
+      "rtl_breaks": 2,
+      "rtl_slots": 518,
+      "final_ch": [
+        16,
+        32,
+        48,
+        64
+      ],
+      "updates": [
+        [
+          0,
+          1,
+          [
+            11,
+            22,
+            33,
+            42
+          ]
+        ],
+        [
+          1,
+          4,
+          [
+            16,
+            32,
+            48,
+            64
+          ]
+        ]
+      ],
+      "fault_classes": [
+        "bad_stop"
+      ],
+      "slot_rows": 518,
+      "all_slots_match": true,
+      "decode_mismatches": 0
+    },
+    {
+      "name": "sample/t01_addr_max_509",
+      "title": "边界：A=509，四通道位于槽 509..512",
+      "cycles": 45406,
+      "elapsed_s": 0.033,
+      "returncode": 0,
+      "stdout_tail": [
+        "dmx_sim: cycles=45406 events=1544 rtl_breaks=1 rtl_slots=513 final_ch=[10,20,30,40]",
+        "  {\"cycle\": 208, \"kind\": \"break\", \"state\": 2, \"addr_lat\": 0}",
+        "  {\"cycle\": 45381, \"kind\": \"update\", \"ch\": [10, 20, 30, 40], \"addr_lat\": 509, \"frame_valid\": 1}"
+      ],
+      "ok": true,
+      "failures": [],
+      "rtl_breaks": 1,
+      "rtl_slots": 513,
+      "final_ch": [
+        10,
+        20,
+        30,
+        40
+      ],
+      "updates": [
+        [
+          0,
+          509,
+          [
+            10,
+            20,
+            30,
+            40
+          ]
+        ]
+      ],
+      "fault_classes": [],
+      "slot_rows": 513,
+      "all_slots_match": true,
+      "decode_mismatches": 0
+    },
+    {
+      "name": "sample/t02_short_break_below_threshold",
+      "title": "边界：break 仅 20 位，未达 22 位阈值",
+      "cycles": 934,
+      "elapsed_s": 0.004,
+      "returncode": 0,
+      "stdout_tail": [
+        "dmx_sim: cycles=934 events=1 rtl_breaks=0 rtl_slots=0 final_ch=[0,0,0,0]"
+      ],
+      "ok": true,
+      "failures": [],
+      "rtl_breaks": 0,
+      "rtl_slots": 0,
+      "final_ch": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "updates": [],
+      "fault_classes": [],
+      "slot_rows": 0,
+      "all_slots_match": true,
+      "decode_mismatches": 0
+    },
+    {
+      "name": "sample/t03_addr_change_mid_long_frame",
+      "title": "边界：128 槽帧内 A 由 1 改为 100，下一帧生效",
+      "cycles": 22998,
+      "elapsed_s": 0.019,
+      "returncode": 0,
+      "stdout_tail": [
+        "  {\"cycle\": 11589, \"kind\": \"framing\", \"idx\": 128, \"state\": 5, \"addr_lat\": 1}",
+        "  {\"cycle\": 11680, \"kind\": \"break\", \"state\": 2, \"addr_lat\": 1}",
+        "  {\"cycle\": 20861, \"kind\": \"update\", \"ch\": [17, 34, 51, 68], \"addr_lat\": 100, \"frame_valid\": 1}"
+      ],
+      "ok": true,
+      "failures": [],
+      "rtl_breaks": 2,
+      "rtl_slots": 256,
+      "final_ch": [
+        17,
+        34,
+        51,
+        68
+      ],
+      "updates": [
+        [
+          0,
+          1,
+          [
+            10,
+            20,
+            30,
+            40
+          ]
+        ],
+        [
+          1,
+          100,
+          [
+            17,
+            34,
+            51,
+            68
+          ]
+        ]
+      ],
+      "fault_classes": [
+        "break_sync"
+      ],
+      "slot_rows": 256,
+      "all_slots_match": true,
+      "decode_mismatches": 0
+    },
+    {
+      "name": "sample/t04_min_break_mab",
+      "title": "边界：break=22 位且 MAB=1 位（最小合规时序）",
+      "cycles": 1302,
+      "elapsed_s": 0.005,
+      "returncode": 0,
+      "stdout_tail": [
+        "  {\"cycle\": 741, \"kind\": \"framing\", \"idx\": 5, \"state\": 5, \"addr_lat\": 1}",
+        "  {\"cycle\": 832, \"kind\": \"break\", \"state\": 2, \"addr_lat\": 1}",
+        "  {\"cycle\": 1277, \"kind\": \"update\", \"ch\": [7, 8, 9, 10], \"addr_lat\": 1, \"frame_valid\": 1}"
+      ],
+      "ok": true,
+      "failures": [],
+      "rtl_breaks": 2,
+      "rtl_slots": 10,
+      "final_ch": [
+        7,
+        8,
+        9,
+        10
+      ],
+      "updates": [
+        [
+          0,
+          1,
+          [
+            11,
+            22,
+            33,
+            42
+          ]
+        ],
+        [
+          1,
+          1,
+          [
+            7,
+            8,
+            9,
+            10
+          ]
+        ]
+      ],
+      "fault_classes": [
+        "break_sync"
+      ],
+      "slot_rows": 10,
+      "all_slots_match": true,
+      "decode_mismatches": 0
+    }
+  ]
+}
